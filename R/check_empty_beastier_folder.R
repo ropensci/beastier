@@ -34,8 +34,5 @@ check_empty_beastier_folder <- function(
       paste(utils::head(filenames), collapse = ",")
     )
   }
-  if (dir.exists(beastier_folder)) {
-    stop("'beastier' folder found at ", beastier_folder)
-  }
-  invisible(beastier_folder)
+  stop("'beastier' folder found at ", beastier_folder)
 }

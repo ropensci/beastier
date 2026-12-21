@@ -88,3 +88,23 @@ test_that("longer trace", {
   remove_beaustier_folders()
   check_empty_beaustier_folders()
 })
+
+test_that("cannot use the Windows executable", {
+  check_empty_beaustier_folders()
+
+  fake_win_filename <- file.path(get_beastier_tempfilename(), "BEAST2.exe")
+  dir.create(dirname(fake_win_filename), recursive = TRUE, showWarnings = FALSE)
+  file.create(fake_win_filename)
+  expect_error(
+    continue_beast2(
+      beast2_options = create_beast2_options(
+        input_filename = get_beastier_path("2_4.xml"),
+        beast2_path = fake_win_filename
+      )
+    ),
+    "Cannot use the Windows executable BEAST2.exe in scripts"
+  )
+
+  remove_beaustier_folders()
+  check_empty_beaustier_folders()
+})

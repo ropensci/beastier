@@ -385,3 +385,79 @@ test_that("Run with spaces in the output state filename, for Windows", {
   remove_beaustier_folders()
   check_empty_beaustier_folders()
 })
+
+test_that("show proper error message when BEAST2 fails", {
+  expect_equal(1 + 1, 2) # nolint to prevent 'Reason: empty test'
+  if (!is_beast2_installed()) return()
+  skip_on_os(os = "windows")
+
+  check_empty_beaustier_folders()
+
+  # A fake BEAST2 that validates XML files correctly,
+  # yet always fails when running BEAST2
+  fake_beast2_path <- file.path(get_beastier_tempfilename(), "beast")
+  dir.create(dirname(fake_beast2_path), recursive = TRUE, showWarnings = FALSE)
+  readr::write_lines(
+    x = c(
+      "#!/bin/sh",
+      "for arg in \"$@\"; do",
+      "  if [ \"$arg\" = \"-validate\" ]; then",
+      paste0("    exec ", get_default_beast2_bin_path(), " \"$@\""),
+      "  fi",
+      "done",
+      "echo 'Fake BEAST2 failure' >&2",
+      "exit 1"
+    ),
+    file = fake_beast2_path
+  )
+  Sys.chmod(fake_beast2_path, mode = "0755")
+  expect_error(
+    run_beast2_from_options(
+      beast2_options = create_beast2_options(
+        input_filename = get_beastier_path("2_4.xml"),
+        beast2_path = fake_beast2_path
+      )
+    ),
+    "BEAST2 run failed"
+  )
+
+  remove_beaustier_folders()
+  check_empty_beaustier_folders()
+})
+
+test_that("show proper error message when BEAST2 creates no state file", {
+  expect_equal(1 + 1, 2) # nolint to prevent 'Reason: empty test'
+  if (!is_beast2_installed()) return()
+  skip_on_os(os = "windows")
+
+  check_empty_beaustier_folders()
+
+  # A fake BEAST2 that validates XML files correctly,
+  # yet does nothing when running BEAST2
+  fake_beast2_path <- file.path(get_beastier_tempfilename(), "beast")
+  dir.create(dirname(fake_beast2_path), recursive = TRUE, showWarnings = FALSE)
+  readr::write_lines(
+    x = c(
+      "#!/bin/sh",
+      "for arg in \"$@\"; do",
+      "  if [ \"$arg\" = \"-validate\" ]; then",
+      paste0("    exec ", get_default_beast2_bin_path(), " \"$@\""),
+      "  fi",
+      "done"
+    ),
+    file = fake_beast2_path
+  )
+  Sys.chmod(fake_beast2_path, mode = "0755")
+  expect_error(
+    run_beast2_from_options(
+      beast2_options = create_beast2_options(
+        input_filename = get_beastier_path("2_4.xml"),
+        beast2_path = fake_beast2_path
+      )
+    ),
+    "BEAST2 state file not created in a fresh run"
+  )
+
+  remove_beaustier_folders()
+  check_empty_beaustier_folders()
+})

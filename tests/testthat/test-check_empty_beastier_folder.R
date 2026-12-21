@@ -37,8 +37,26 @@ test_that("files are detected", {
   beastier_filename <- file.path(get_beastier_tempfilename())
   readr::write_lines(x = "irrelevant", file = beastier_filename)
   file.create(normalizePath(beastier_filename, mustWork = FALSE))
-  expect_error(check_empty_beastier_folder(beastier_folder))
+  expect_error(
+    check_empty_beastier_folder(dirname(beastier_filename)),
+    "Files found in beastier folder"
+  )
   file.remove(beastier_filename)
+
+  remove_beaustier_folders()
+  check_empty_beaustier_folders()
+})
+
+test_that("empty folder is detected", {
+  check_empty_beaustier_folders()
+
+  beastier_folder <- get_beastier_tempfilename()
+  dir.create(beastier_folder, showWarnings = FALSE, recursive = TRUE)
+  expect_error(
+    check_empty_beastier_folder(beastier_folder),
+    "'beastier' folder found at "
+  )
+  unlink(beastier_folder, recursive = TRUE)
 
   remove_beaustier_folders()
   check_empty_beaustier_folders()
