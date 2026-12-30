@@ -35,3 +35,4 @@ install_beast2.R
 *.sif
 /doc/
 /Meta/
+site/
