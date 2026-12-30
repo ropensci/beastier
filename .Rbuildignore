@@ -27,3 +27,6 @@
 ^\.wordlist\.txt$
 
 ^CITATION\.cff$
+^docs$
+^zensical\.toml$
+^site$
