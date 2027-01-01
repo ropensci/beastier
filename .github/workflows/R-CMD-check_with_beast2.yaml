@@ -36,8 +36,18 @@ jobs:
       - name: Install libcurl4-openssl-dev
         run: sudo apt install -qq libcurl4-openssl-dev
 
+      # Java 25 gives warnings when running BEAST2, which makes tests fail
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # sudo does not pass on JAVA_HOME by itself
       - name: Fix rJava error # from https://travis-ci.community/t/cannot-connect-to-java-from-r/9754/8
-        run: sudo $(which R) CMD javareconf
+        run: sudo env JAVA_HOME="$JAVA_HOME" $(which R) CMD javareconf
+
+      - name: Install libglpk40, which igraph needs
+        run: sudo apt install -qq libglpk40
 
       - name: Install fonts # from https://github.com/r-lib/systemfonts/issues/35#issuecomment-961900755
         run: sudo apt install -qq libfontconfig1-dev

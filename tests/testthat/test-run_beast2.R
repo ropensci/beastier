@@ -55,26 +55,13 @@ test_that("single alignment, equal RNG seed equal results", {
     rng_seed = rng_seed
   )
   expect_equal(length(stdout_1), length(stdout_2))
-  expect_equal(2, sum(stdout_1 != stdout_2))
-  expect_true(
-    all(
-      !beautier::is_one_na(
-        stringr::str_match(
-          string = stdout_1[stdout_1 != stdout_2][1],
-          pattern = "^Writing state to file"
-        )
-      )
-    )
-  )
-  expect_true(
-    all(
-      !beautier::is_one_na(
-        stringr::str_match(
-          string = stdout_1[stdout_1 != stdout_2][2],
-          pattern = "^Total calculation time:"
-        )
-      )
-    )
+  # Only the state filename and the calculation time may differ.
+  # The calculation times can be equal by chance
+  different_lines <- stdout_1[stdout_1 != stdout_2]
+  expect_true(length(different_lines) %in% c(1, 2))
+  expect_match(
+    different_lines,
+    "^(Writing state to file|Total calculation time:)"
   )
   lines_1 <- readLines(output_state_filename_1)
   lines_2 <- readLines(output_state_filename_2)
