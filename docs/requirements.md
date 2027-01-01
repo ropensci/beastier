@@ -25,3 +25,9 @@ The requirements of these requirements.
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R2.1 | beastier has 100% code coverage | To do | [1](https://app.codecov.io/github/ropensci/beastier) |
+
+## 3. Installation
+
+| ID | Requirement | Status | Proof |
+| ---- | ------------- | -------- | ------- |
+| R3.1 | The package can also be installed via a Docker image on Docker Hub, which has beastier and beastierinstall installed | To do | [1](https://github.com/ropensci/beastier/issues?q=docker) |
