@@ -30,3 +30,5 @@
 ^docs$
 ^zensical\.toml$
 ^site$
+^Dockerfile$
+^\.dockerignore$

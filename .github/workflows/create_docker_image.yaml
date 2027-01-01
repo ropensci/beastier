@@ -1,0 +1,61 @@
+# Build the Docker image, do a BEAST2 run in it
+# and upload it to Docker Hub.
+#
+# The upload needs these secrets of the repository:
+# - DOCKERHUB_USERNAME: the Docker Hub username
+# - DOCKERHUB_TOKEN: a Docker Hub access token with read and write access
+#
+# There is no schedule, as GitHub disables scheduled workflows
+# in repositories without activity
+name: Create Docker image
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/create_docker_image.yaml
+      - "**.R"
+      - .dockerignore
+      - DESCRIPTION
+      - Dockerfile
+      - "scripts/*_docker_image.sh"
+  pull_request:
+    paths:
+      - .github/workflows/create_docker_image.yaml
+      - "**.R"
+      - .dockerignore
+      - DESCRIPTION
+      - Dockerfile
+      - "scripts/*_docker_image.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  create_docker_image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the image
+        run: ./scripts/build_docker_image.sh
+
+      - name: Do a BEAST2 run in the image
+        run: ./scripts/test_docker_image.sh beastier
+
+      - name: Upload the image to Docker Hub, warn if one cannot log in
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if ! docker login --username "${DOCKERHUB_USERNAME}" --password-stdin <<< "${DOCKERHUB_TOKEN}"; then
+            echo "::warning::Cannot log in to Docker Hub: update the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN"
+            exit 0
+          fi
+          version=$(grep "^Version:" DESCRIPTION | cut --delimiter " " --fields 2)
+          for tag in "${version}" latest; do
+            docker tag beastier "${DOCKERHUB_USERNAME}/beastier:${tag}"
+            docker push "${DOCKERHUB_USERNAME}/beastier:${tag}"
+          done
+          docker logout

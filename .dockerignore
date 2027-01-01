@@ -1,0 +1,7 @@
+# Files that are not needed to build the Docker image
+.git
+.github
+docs
+pics
+site
+*.sif
